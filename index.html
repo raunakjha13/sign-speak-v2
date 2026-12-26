@@ -1,32 +1,109 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>SignSpeak</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>SIGN SPEAK AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-body{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;background:#0d1117;color:#e6edf3}
-video{width:100%;transform:scaleX(-1);border-radius:12px;background:#000}
-button{font:inherit;padding:10px 18px;margin:4px 4px 4px 0;border-radius:8px;border:0;cursor:pointer}
-#word{font-size:2rem;color:#3fb950;min-height:2.5rem}#text{font-size:1.4rem;min-height:2rem}
+*{box-sizing:border-box}body{font-family:Sora,system-ui,sans-serif;margin:0;background:#0d1117;color:#cdd9e5;line-height:1.5}
+header,main,footer{max-width:1060px;margin:auto;padding:16px}header{text-align:center}
+h1{font-size:2.8rem;margin:8px 0 0;background:linear-gradient(135deg,#00ff88,#00aaff);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button,input{font:inherit;border-radius:10px;border:1px solid #30363d;background:#161b22;color:inherit;padding:9px 16px}
+button{cursor:pointer}button[aria-pressed=true],#start{background:#00ff88;color:#04210f;font-weight:700}
+section{display:none}section.on{display:block}.grid{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:#161b22;border:1px solid #21262d;border-radius:16px;padding:16px;margin-bottom:12px}
+.card small{color:#8b949e}video{width:100%;transform:scaleX(-1);border-radius:16px;background:#000;aspect-ratio:4/3}
+#word{font-size:2.2rem;font-weight:800;color:#00ff88;min-height:3.3rem}#sentence{font-size:1.5rem;color:#00aaff;min-height:2.3rem}
+.pill{display:inline-block;border:1px solid #ffaa00;color:#ffaa00;border-radius:20px;padding:3px 12px;margin:3px;text-decoration:none}
+#search{width:100%;margin-bottom:12px}a{color:#00aaff}
+h1{font-size:clamp(2.2rem,7vw,4.2rem);font-weight:800;letter-spacing:.06em;background-size:200% auto;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+header>*,section.on{animation:rise .7s both}header p{animation-delay:.15s}nav{animation-delay:.3s}h1{animation:rise .7s both,shine 5s linear infinite}
+button,.card,.pill{transition:transform .2s,border-color .2s,box-shadow .2s}
+button:hover,.pill:hover{transform:translateY(-2px)}.card:hover{border-color:#00aaff;box-shadow:0 8px 30px #00aaff22}
+.pill{animation:rise .35s both}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;text-align:center}
+.stats b{display:block;font-size:2.2rem;color:#00ff88}
+#chart{width:100%}#line{fill:none;stroke:#00ff88;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1}
+#results.on #line{animation:draw 2.5s .3s forwards}@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}}
 </style></head><body>
-<h1>SignSpeak</h1>
-<p>Sign one word, then lower your hands. Keep your shoulders in view. Video stays on your device.</p>
-<video id="v" autoplay muted playsinline></video>
-<div id="word" aria-live="polite"></div><div id="text"></div>
-<button id="start">Start camera</button><button id="say">Speak</button><button id="undo">Undo</button><button id="clear">Clear</button>
-<p id="status"></p><details><summary>Words it knows</summary><p id="list"></p></details>
+<header><h1>SIGN SPEAK AI</h1><p>Sign with your hands, hear it spoken. 250 American Sign Language signs, right in your browser.</p>
+<nav><button data-p="translate" aria-pressed="true">Translator</button><button data-p="learn">Learn signs</button><button data-p="how">How to use</button><button data-p="results">Results</button><button data-p="about">About</button></nav></header>
+<main>
+<section id="translate" class="on"><div class="grid"><div><video id="v" autoplay muted playsinline></video>
+<p><button id="start">Start camera</button> <span id="status">Camera off</span></p></div>
+<div><div class="card"><small>DETECTED SIGN</small><div id="word" aria-live="polite"></div></div>
+<div class="card"><small>SIGNS COLLECTED</small><div id="text"></div><button id="undo">Undo</button> <button id="clear">Clear</button> <button id="done">Make sentence</button></div>
+<div class="card"><small>SENTENCE</small><div id="sentence" aria-live="polite"></div><button id="say">Speak again</button></div>
+<div class="card"><small>HISTORY</small><div id="history"></div></div></div></div></section>
+<section id="learn"><p>Tap a word to look up videos of its sign on SignASL.</p><input id="search" placeholder="Search words" aria-label="Search words"><div id="list"></div></section>
+<section id="how"><div class="card"><ol><li>Face the light and sit so your shoulders and hands are in view.</li><li>Start with your hands out of view.</li><li>Raise them, make one sign, then lower them.</li><li>Wait for the word, then make the next sign.</li><li>Pause for 3 seconds to hear the sentence.</li></ol></div></section>
+<section id="results"><div class="stats">
+<div class="card"><b data-n="56.0" data-s="%">56.0%</b>accuracy on unseen signers</div>
+<div class="card"><b data-n="250">250</b>signs</div>
+<div class="card"><b data-n="94477">94,477</b>recorded examples</div>
+<div class="card"><b data-n="0.4" data-s="%">0.4%</b>accuracy of random guessing</div></div>
+<div class="card"><p>Validation accuracy over 60 training epochs (best 58.6%)</p><svg id="chart" viewBox="0 0 640 260" role="img" aria-label="Validation accuracy rising from 2% to 59%"></svg>
+<p>The 56.0% test result comes from signers kept out of both training and validation. Webcam accuracy may be lower.</p></div></section>
+<section id="about"><div class="card"><p>Built by Raunak Jha and Dev Aggarwal. A temporal convolution and attention model reads hand and body landmarks. It scored 56.0% across 250 signs on signers it had not seen in training.</p>
+<p>It recognises single signs and builds simple sentences from them. It does not translate ASL grammar and is not a substitute for an interpreter. Video stays on your device.</p>
+<p>Training data: Google Isolated Sign Language Recognition, from the Deaf Professional Arts Network and Georgia Institute of Technology (CC BY 4.0).</p></div></section>
+</main><footer><a href="https://github.com/raunakjha13/sign-speak-v2">Source code on GitHub</a></footer>
+<script>
+const acc='1.9 6.7 14.6 20.6 27.8 32.4 36.7 41.2 40.4 45.4 44.2 47.2 48.6 49.1 48.4 51.2 51.9 50.9 52.2 54.1 53.6 53.5 54.7 55.0 54.1 52.1 54.8 54.6 55.7 55.5 56.6 55.3 56.6 55.6 56.8 55.1 56.8 57.0 58.1 56.3 57.9 57.3 58.0 57.3 58.2 57.5 57.9 57.8 58.5 58.5 57.7 58.2 58.2 58.2 58.3 58.5 58.6 58.5 58.5 58.6'.split(' ').map(Number);
+const py=v=>230-v*3.5, px=i=>40+i*590/59;
+document.getElementById('chart').innerHTML=[0,20,40,60].map(v=>`<path d="M40 ${py(v)}H630" stroke="#30363d"/><text x="0" y="${py(v)+4}" fill="#8b949e" font-size="12">${v}%</text>`).join('')
++`<polyline id="line" pathLength="1" points="${acc.map((v,i)=>px(i)+','+py(v)).join(' ')}"/><text x="40" y="252" fill="#8b949e" font-size="12">epoch 1</text><text x="575" y="252" fill="#8b949e" font-size="12">epoch 60</text>`;
+document.querySelector('[data-p=results]').addEventListener('click',()=>document.querySelectorAll('[data-n]').forEach(el=>{
+  const n=+el.dataset.n, t0=performance.now(), dp=n%1||el.dataset.n.includes('.')?1:0;
+  const step=t=>{const k=Math.min(1,(t-t0)/1200);el.textContent=(n*k).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp})+(el.dataset.s||'');if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}));
+</script>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <script type="module">
 import {FilesetResolver,HandLandmarker,PoseLandmarker} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
 const $=id=>document.getElementById(id), T=32, POSE=[0,11,12,13,14,15,16];
 const M='https://storage.googleapis.com/mediapipe-models/';
 let session,labels,hands,pose,frames=[],idle=0,words=[],lastTime=-1;
-const show=()=>$('text').textContent=words.join(' ');
-$('undo').onclick=()=>{words.pop();show()};
-$('clear').onclick=()=>{words=[];show();$('word').textContent=''};
-$('say').onclick=()=>speechSynthesis.speak(new SpeechSynthesisUtterance(words.join(' ')));
+let last=0, spoken='';
+const NICE={thankyou:'thank you',callonphone:'call on the phone',hesheit:'they',minemy:'my',shhh:'quiet',owie:'hurt'};
+const PHRASES={hello:'Hello!',bye:'Goodbye!',thankyou:'Thank you.',please:'Please.',yes:'Yes.',no:'No.',
+hungry:'I am hungry.',thirsty:'I am thirsty.',sick:'I am sick.',happy:'I am happy.',sad:'I am sad.',sleepy:'I am sleepy.',fine:'I am fine.',owie:'It hurts.',potty:'I need the bathroom.',
+'drink water':'I want to drink water.','thirsty water':'I am thirsty. I need water.','hungry food':'I am hungry. I need food.','water please':'Water, please.','food please':'Food, please.',
+'where mom':'Where is Mom?','where dad':'Where is Dad?','hello mom':'Hello, Mom!','hello dad':'Hello, Dad!','bye mom':'Goodbye, Mom!','bye dad':'Goodbye, Dad!'};
+const nice=w=>NICE[w]||w;
+const show=()=>$('text').innerHTML=words.map(w=>`<span class="pill">${nice(w)}</span>`).join('')||'<p>Start signing…</p>';
+const speak=t=>{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))};
+function finish(){
+  if(!words.length) return;
+  const raw=words.map(nice).join(' ');
+  spoken=PHRASES[words.join(' ')]||raw[0].toUpperCase()+raw.slice(1)+(/^(who|where|why)\b/.test(raw)?'?':'.');
+  $('sentence').textContent=spoken; speak(spoken);
+  const p=document.createElement('p'); p.textContent=spoken; $('history').prepend(p);
+  words=[]; show();
+}
+$('undo').onclick=()=>{words.pop();last=performance.now();show()};
+$('clear').onclick=()=>{words=[];show();$('word').textContent='';$('sentence').textContent=''};
+$('done').onclick=finish;
+$('say').onclick=()=>spoken&&speak(spoken);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(o=>o.setAttribute('aria-pressed',o===b));
+  document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===b.dataset.p));
+});
+function dictionary(){
+  const q=$('search').value.toLowerCase();
+  $('list').innerHTML=(labels||[]).filter(w=>nice(w).toLowerCase().includes(q)).sort().map(w=>`<a class="pill" target="_blank" rel="noopener" href="https://www.signasl.org/sign/${encodeURIComponent(nice(w).split(' ')[0].toLowerCase())}">${nice(w)}</a>`).join('');
+}
+$('search').oninput=dictionary;
+show();
+fetch('labels.json').then(r=>r.json()).then(l=>{labels=l;dictionary()}).catch(()=>$('list').textContent='labels.json not found');
 
 $('start').onclick=async()=>{
   $('start').disabled=true; $('status').textContent='Loading…';
   try{
-    labels=await (await fetch('labels.json')).json(); $('list').textContent=labels.join(', ');
+    labels=await (await fetch('labels.json')).json();
     ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
     session=await ort.InferenceSession.create('model.onnx');
     const fs=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
@@ -59,6 +136,7 @@ async function loop(){
       frames=[]; idle=0; $('status').textContent='Ready';
     }
   }
+  if(words.length && !frames.length && performance.now()-last>3000) finish();
   requestAnimationFrame(loop);
 }
 
@@ -69,7 +147,7 @@ async function predict(){
   const max=Math.max(...out), e=Array.from(out,o=>Math.exp(o-max)), sum=e.reduce((s,n)=>s+n);
   const i=e.indexOf(1), conf=1/sum;
   if(conf<0.4){$('word').textContent='Not sure, try again';return}
-  words.push(labels[i]); show();
-  $('word').textContent=`${labels[i]} (${Math.round(conf*100)}%)`;
+  words.push(labels[i]); last=performance.now(); show();
+  $('word').textContent=`${nice(labels[i])} (${Math.round(conf*100)}%)`;
 }
 </script></body></html>
